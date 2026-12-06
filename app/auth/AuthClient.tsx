@@ -14,6 +14,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FaEye, FaEyeSlash, FaGoogle } from "react-icons/fa";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PhoneAuthForm from "./PhoneAuthForm";
 
 // Firebase error codes -> Turkish messages for customers.
 function authErrorMessage(err: any) {
@@ -51,6 +52,7 @@ export default function AuthClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [method, setMethod] = useState<"email" | "phone">("email");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -153,6 +155,44 @@ export default function AuthClient() {
                 <span className="h-px flex-1 bg-line" />
               </div>
 
+              <div
+                role="tablist"
+                aria-label="Giriş yöntemi"
+                className="mb-6 grid grid-cols-2 rounded-full border border-line bg-paper p-1"
+              >
+                {(
+                  [
+                    { key: "email", label: "E-posta" },
+                    { key: "phone", label: "Telefon" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={method === tab.key}
+                    onClick={() => {
+                      setMethod(tab.key);
+                      setError("");
+                    }}
+                    className={`h-10 rounded-full text-xs font-semibold uppercase tracking-[0.14em] transition ${
+                      method === tab.key
+                        ? "bg-custom-accent text-white"
+                        : "text-ink/70 hover:text-custom-accent"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {method === "phone" ? (
+                <PhoneAuthForm
+                  isLogin={isLogin}
+                  inputClass={inputClass}
+                  onSuccess={() => router.push(redirect)}
+                />
+              ) : (
               <form onSubmit={handleEmailAuth} className="space-y-4" noValidate>
                 {!isLogin ? (
                   <label className="block">
@@ -218,6 +258,7 @@ export default function AuthClient() {
                   {loading ? "Lütfen bekleyin…" : isLogin ? "Giriş Yap" : "Kayıt Ol"}
                 </button>
               </form>
+              )}
 
               <p className="mt-6 text-center text-sm text-muted">
                 {isLogin ? "Hesabınız yok mu?" : "Zaten hesabınız var mı?"}{" "}

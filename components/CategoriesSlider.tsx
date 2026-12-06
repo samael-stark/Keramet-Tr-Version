@@ -46,9 +46,9 @@ const categories = [
     image: "/img/Categories/striped.jpg",
   },
   {
-    title: "KAZAK",
+    title: "ŞİRVAN",
     subtitle: "CESUR DESENLER",
-    value: "Kazak",
+    value: "Şirvan",
     image: "/img/Categories/kazak.jpg",
   },
   {

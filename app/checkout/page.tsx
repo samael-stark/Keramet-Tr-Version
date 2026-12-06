@@ -27,7 +27,11 @@ type CheckoutForm = {
   district: string;
   postalCode: string;
   phoneNumber: string;
+  // Only asked when the account has no email (phone-number sign-in).
+  email: string;
 };
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const TURKISH_PROVINCES = [
   "Adana",
@@ -40,7 +44,7 @@ const TURKISH_PROVINCES = [
   "Artvin",
   "Aydın",
   "Balıkesir",
-  "Bilicik",
+  "Bilecik",
   "Bingöl",
   "Bitlis",
   "Bolu",
@@ -129,16 +133,31 @@ const [form, setForm] = useState<CheckoutForm>({
     district: "",
     postalCode: "",
     phoneNumber: "",
+    email: "",
 });
 
   const [errors, setErrors] = useState<
     Partial<Record<keyof CheckoutForm, string>>
   >({});
 
+  // Email of the signed-in account ("" for phone-number accounts).
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
       if (!user) {
         router.replace("/auth?redirect=/checkout");
+        return;
+      }
+
+      setAccountEmail(user.email || "");
+
+      // Phone sign-in: prefill the delivery phone (stored as +90XXXXXXXXXX).
+      const phone = user.phoneNumber || "";
+      if (phone.startsWith("+90")) {
+        setForm((prev) =>
+          prev.phoneNumber ? prev : { ...prev, phoneNumber: phone.slice(3) }
+        );
       }
     });
 
@@ -229,6 +248,14 @@ const validate = () => {
         nextErrors.phoneNumber = "Geçerli bir telefon numarası giriniz.";
     }
 
+    if (!accountEmail) {
+        if (!form.email.trim()) {
+            nextErrors.email = "Sipariş onayı için e-posta adresinizi giriniz.";
+        } else if (!EMAIL_PATTERN.test(form.email.trim())) {
+            nextErrors.email = "Geçerli bir e-posta adresi giriniz.";
+        }
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
 };
@@ -244,7 +271,10 @@ const validate = () => {
     setSubmitting(true);
 
    const payload = {
-  customer: form,
+  customer: {
+    ...form,
+    email: (accountEmail || form.email).trim().toLowerCase(),
+  },
   items,
   subtotal,
   currency: "TRY",
@@ -424,6 +454,24 @@ const validate = () => {
                   </span>
                   {fieldError(errors.phoneNumber)}
                 </label>
+
+                {accountEmail === "" ? (
+                  <label className="block sm:col-span-2">
+                    <span className={labelClass}>E-posta *</span>
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => handleChange("email", e.target.value)}
+                      placeholder="ornek@mail.com"
+                      autoComplete="email"
+                      className={inputClass(errors.email)}
+                    />
+                    <span className="mt-1.5 block text-xs text-muted">
+                      Sipariş onayı ve kargo bilgileri bu adrese gönderilir.
+                    </span>
+                    {fieldError(errors.email)}
+                  </label>
+                ) : null}
               </div>
 
               <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">

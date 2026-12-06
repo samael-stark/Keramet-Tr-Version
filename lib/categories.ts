@@ -3,6 +3,7 @@
 // without rewriting product documents.
 const LEGACY_CATEGORY_NAMES: Record<string, string> = {
   Pazyryk: "Pazırık",
+  Kazak: "Şirvan",
 };
 
 export function normalizeCategory(category?: string | null) {

@@ -25,7 +25,7 @@ const COLLECTION_OPTIONS = [
   "Gebbeh",
   "Bahtiyari",
   "Şal",
-  "Kazak",
+  "Şirvan",
   "Hayat Ağacı",
   "Hamyab",
   "Bilicik",

@@ -131,6 +131,17 @@ export async function POST(
       );
     }
 
+    // An email is needed for iyzico, the confirmation email and order
+    // tracking. Phone-number accounts enter it at checkout.
+    const customerEmail = String(body.customer.email || "").trim();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      return NextResponse.json(
+        { error: "Lütfen geçerli bir e-posta adresi giriniz." },
+        { status: 400 }
+      );
+    }
+
     if (
       !Array.isArray(body.items) ||
       body.items.length === 0

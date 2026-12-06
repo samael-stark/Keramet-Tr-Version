@@ -30,8 +30,16 @@ type ProductDoc = {
   currency?: string;
   images?: string[];
   coverUrl?: string;
+  stock?: number;
+  isActive?: boolean;
   createdAt?: any;
 };
+
+// A rug is one-of-one: a successful payment sets its stock to 0.
+// Products without a stock field are treated as available.
+function isSold(p: ProductDoc) {
+  return p.stock !== undefined && Number(p.stock) <= 0;
+}
 
 const ADMIN_EMAIL =
   process.env.NEXT_PUBLIC_ADMIN_EMAIL ||
@@ -47,6 +55,8 @@ export default function AdminProductsPage() {
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
+
+  const [stockFilter, setStockFilter] = useState<"all" | "available" | "sold">("all");
 
   const isAdmin = useMemo(
     () =>
@@ -148,12 +158,22 @@ export default function AdminProductsPage() {
 }
   };
 
+  const soldCount = useMemo(() => rows.filter(isSold).length, [rows]);
+
   const filteredRows = useMemo(() => {
     const q = search.toLowerCase();
 
-    if (!q) return rows;
+    const byStock = rows.filter((p) =>
+      stockFilter === "all"
+        ? true
+        : stockFilter === "sold"
+          ? isSold(p)
+          : !isSold(p),
+    );
 
-    return rows.filter((p) =>
+    if (!q) return byStock;
+
+    return byStock.filter((p) =>
       [
         p.title,
         p.category,
@@ -166,7 +186,7 @@ export default function AdminProductsPage() {
         .toLowerCase()
         .includes(q),
     );
-  }, [rows, search]);
+  }, [rows, search, stockFilter]);
 
   if (!isAdmin && userEmail) {
     return (
@@ -299,13 +319,32 @@ export default function AdminProductsPage() {
         <div className="overflow-hidden rounded-3xl border border-gray-200/70 bg-white/70 backdrop-blur shadow-[0_18px_60px_rgba(0,0,0,0.08)]">
           {/* Top Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200/60 px-6 py-5 text-sm text-gray-700">
-            <span>
-              Total Products:{" "}
-              <b>{filteredRows.length}</b>
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { key: "all", label: "All", count: rows.length },
+                  { key: "available", label: "Available", count: rows.length - soldCount },
+                  { key: "sold", label: "Sold Out", count: soldCount },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setStockFilter(tab.key)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                    stockFilter === tab.key
+                      ? tab.key === "sold"
+                        ? "bg-red-600 text-white"
+                        : "bg-gray-900 text-white"
+                      : "bg-white/80 text-gray-700 hover:bg-white"
+                  }`}
+                >
+                  {tab.label} ({tab.count})
+                </button>
+              ))}
+            </div>
 
             <span>
-              Currency: <b>TRY</b>
+              Showing <b>{filteredRows.length}</b> · Currency: <b>TRY</b>
             </span>
           </div>
 
@@ -356,25 +395,41 @@ export default function AdminProductsPage() {
                   {filteredRows.map((p) => (
                     <tr
                       key={p.id}
-                      className="border-b border-gray-100 hover:bg-white/40 transition"
+                      className={`border-b border-gray-100 transition ${
+                        isSold(p)
+                          ? "bg-red-50/60 hover:bg-red-50"
+                          : "hover:bg-white/40"
+                      }`}
                     >
                       {/* Product */}
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-4">
-                          <div className="h-16 w-16 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
+                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100">
                             {getThumb(p) && (
                               <img
                                 src={getThumb(p)}
                                 alt={
                                   p.title || "Product"
                                 }
-                                className="h-full w-full object-cover"
+                                className={`h-full w-full object-cover ${
+                                  isSold(p) ? "opacity-50 grayscale" : ""
+                                }`}
                               />
                             )}
+                            {isSold(p) ? (
+                              <span className="absolute inset-x-0 bottom-0 bg-red-600 py-0.5 text-center text-[9px] font-extrabold uppercase tracking-wider text-white">
+                                Sold
+                              </span>
+                            ) : null}
                           </div>
 
                           <div>
-                            <div className="font-bold text-gray-900">
+                            {isSold(p) ? (
+                              <span className="mb-1 inline-block rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                                Sold Out
+                              </span>
+                            ) : null}
+                            <div className={`font-bold ${isSold(p) ? "text-gray-500" : "text-gray-900"}`}>
                               {p.title || "Untitled"}
                             </div>
 

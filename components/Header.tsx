@@ -157,7 +157,7 @@ export default function Header() {
   const bottomNavClass = (path: string) =>
     isBottomActive(path) ? "text-custom-accent" : "text-ink/55";
 
-  const userLabel = user?.displayName || user?.email || "";
+  const userLabel = user?.displayName || user?.email || user?.phoneNumber || "";
 
   return (
     <>
@@ -285,7 +285,7 @@ export default function Header() {
                       <p className="truncate text-sm font-semibold text-ink">
                         {user.displayName || "Hesabım"}
                       </p>
-                      <p className="truncate text-xs text-muted">{user.email}</p>
+                      <p className="truncate text-xs text-muted">{user.email || user.phoneNumber}</p>
 
                       <div className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
                         <Link
@@ -426,7 +426,7 @@ export default function Header() {
               <p className="font-display text-2xl font-semibold text-ink">
                 {user.displayName || "Kullanıcı"}
               </p>
-              <p className="text-sm text-muted">{user.email}</p>
+              <p className="text-sm text-muted">{user.email || user.phoneNumber}</p>
             </div>
 
             <Link

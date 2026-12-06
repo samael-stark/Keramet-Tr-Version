@@ -27,6 +27,7 @@ type CheckoutPayload = {
     district: string;
     postalCode: string;
     phoneNumber: string;
+    email?: string;
 };
   items: CheckoutItem[];
   subtotal: number;
@@ -120,7 +121,8 @@ const handlePlaceOrder = async () => {
 
     const orderPayload = {
       customer: {
-        email: user.email || "",
+        // Phone-number accounts have no email: use the one from checkout.
+        email: user.email || checkoutData.customer.email || "",
 
         firstName,
 
