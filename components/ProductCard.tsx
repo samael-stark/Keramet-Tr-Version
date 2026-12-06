@@ -41,6 +41,8 @@ export default function ProductCard({
             <img
               src={product.coverUrl}
               alt={product.title}
+              width={600}
+              height={800}
               loading={priority ? "eager" : "lazy"}
               decoding="async"
               className={`h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04] ${

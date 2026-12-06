@@ -39,7 +39,11 @@ export default function About() {
           <div className="relative">
             <div className="aspect-[4/5] overflow-hidden rounded-sm">
               <img
-                src="/img/BannerThree.jpg"
+                src="/img/opt/banner-three-1600.webp"
+                srcSet="/img/opt/banner-three-800.webp 800w, /img/opt/banner-three-1600.webp 1600w"
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                width={1600}
+                height={1067}
                 alt="Keramet Halı el dokuması halı"
                 loading="lazy"
                 decoding="async"

@@ -5,7 +5,11 @@ export default function StoryBanner() {
   return (
     <section className="relative overflow-hidden">
       <img
-        src="/img/BannerTwo.jpg"
+        src="/img/opt/banner-two-1600.webp"
+        srcSet="/img/opt/banner-two-800.webp 800w, /img/opt/banner-two-1600.webp 1600w"
+        sizes="100vw"
+        width={1600}
+        height={900}
         alt=""
         loading="lazy"
         decoding="async"

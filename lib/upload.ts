@@ -11,7 +11,12 @@ export async function uploadImagesToStorage(files: File[]) {
       .slice(2)}.${ext}`;
 
     const storageRef = ref(storage, `products/${fileName}`);
-    await uploadBytes(storageRef, file);
+    // File names are unique, so a photo never changes: browsers may keep it
+    // for a year instead of re-downloading it on every visit.
+    await uploadBytes(storageRef, file, {
+      cacheControl: "public, max-age=31536000, immutable",
+      contentType: file.type || undefined,
+    });
 
     const url = await getDownloadURL(storageRef);
     urls.push(url);

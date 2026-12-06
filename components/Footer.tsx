@@ -55,7 +55,10 @@ export default function Footer() {
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
               <img
-                src="/img/Kerametlogo.png"
+                src="/img/opt/logo.webp"
+                width={48}
+                height={48}
+                loading="lazy"
                 alt="Keramet Halı logosu"
                 className="h-12 w-12 rounded-full bg-custom-bg object-contain p-1"
               />

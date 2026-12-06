@@ -19,7 +19,7 @@ const reviews = [
     text: "Bu halı muhteşem, kalitesi ise olağanüstü! Teslimat çok hızlıydı ve ürün tam olarak fotoğraflardaki ve açıklamadaki gibi. Halı almak için doğru adres burası!",
     productTitle:
       "El Dokuması Gabbeh Hayat Ağacı Yün Halı: 6x8 Afgan Halısı",
-    productImage: "/img/reviews/review1.jpg",
+    productImage: "/img/opt/review1.webp",
   },
   {
     name: "Irene",
@@ -28,7 +28,7 @@ const reviews = [
     text: "Çok hızlı ulaşan bu güzel ürün ve ilgili, samimi hizmetiniz için teşekkür ederim. Tek eksik bulduğum şey, ürünü ayrıntılı olarak anlatan bir menşe belgesi oldu. Ürünü ileride satmak istersem bu benim için önemli olurdu.",
     productTitle:
       "7x10 ft El Dokuması Kırmızı Çiçek Desenli Sultani Afgan Yün Halı – Doğal Kök Boya",
-    productImage: "/img/reviews/review2.jpg",
+    productImage: "/img/opt/review2.webp",
   },
   {
     name: "Azhir",
@@ -37,7 +37,7 @@ const reviews = [
     text: "Bu satıcıdan yaptığım alışveriş mükemmeldi. Eşimle yeni evimiz için büyük bir halı arıyorduk ve aradığımız tarz bu mağazadaydı. Fiyat ve kargo seçeneklerini öğrenmek için mesaj attım ve alışverişi tamamladık. Uluslararası bir gönderi olmasına, halının da çok ağır ve büyük olmasına rağmen kargo son derece hızlı geldi. Kesinlikle tavsiye ederim.",
     productTitle:
       "10x13 ft El Dokuması Kahverengi Çiçek Desenli Sultani Afgan Yün Halı – Doğal Kök Boya",
-    productImage: "/img/reviews/review3.jpg",
+    productImage: "/img/opt/review3.webp",
   },
   {
     name: "Cynthia",
@@ -46,7 +46,7 @@ const reviews = [
     text: "Harika hizmet, hızlı teslimat ve üstün kalite.",
     productTitle:
       "El Dokuması 5x7 Afgan Yün Halı – Sultani Desen – Doğal Kök Boya",
-    productImage: "/img/reviews/review4.jpg",
+    productImage: "/img/opt/review4.webp",
   },
   {
     name: "Kenneth",
@@ -55,7 +55,7 @@ const reviews = [
     text: "Halıdan çok memnunum. Renkleri çok güzel, işçiliği de çok özenli. Kenar püsküllerindeki renkli bağlamalara bayıldım. Zemine tamamen düz seriliyor ve aldığım odada çok güzel duruyor. Kargo ve teslimat çok hızlıydı. Bu satıcıyı gönül rahatlığıyla tavsiye ederim. A+++",
     productTitle:
       "El Dokuması Mavi Pazırık 6x8 Afgan Yün Halı – Doğal Kök Boya",
-    productImage: "/img/reviews/review5.jpg",
+    productImage: "/img/opt/review5.webp",
   },
   {
     name: "Catarina",
@@ -63,7 +63,7 @@ const reviews = [
     rating: 5,
     text: "Bu halı harika! Umduğum her şey. Tam anlatıldığı gibi; fotoğraflar gerçek güzelliğini yansıtmıyor bile. Ayrıca Keramet çok düşünceliydi ve hediye olarak küçük bir halı daha göndermişti :) Bu mağazadan tekrar alışveriş yaparım!",
     productTitle: "7x10 Pazırık Afgan Halısı: El Dokuması Yün, At Desenli",
-    productImage: "/img/reviews/review6.jpg",
+    productImage: "/img/opt/review6.webp",
   },
 ];
 
@@ -177,6 +177,8 @@ export default function Reviews() {
                   <img
                     src={review.productImage}
                     alt={review.productTitle}
+                    width={56}
+                    height={56}
                     loading="lazy"
                     decoding="async"
                     className="h-14 w-14 shrink-0 rounded-sm object-cover"

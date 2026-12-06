@@ -217,7 +217,9 @@ export default function Header() {
             <Link href="/" className="flex flex-1 flex-col items-center">
               <span className="flex items-center gap-3">
                 <img
-                  src="/img/Kerametlogo.png"
+                  src="/img/opt/logo.webp"
+                  width={64}
+                  height={64}
                   alt="Keramet Halı logosu"
                   className={`object-contain transition-all duration-300 ${
                     scrolled ? "h-10 w-10" : "h-12 w-12 md:h-16 md:w-16"

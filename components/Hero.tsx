@@ -5,9 +5,14 @@ import Link from "next/link";
 
 const SLIDE_DURATION_MS = 6000;
 
+// WebP copies made by scripts/optimize-images.mjs (800px for phones, 1600px for desktop).
+const bannerSrcSet = (name: string) =>
+  `/img/opt/${name}-800.webp 800w, /img/opt/${name}-1600.webp 1600w`;
+
 const slides = [
   {
-    image: "/img/BannerOne.jpg",
+    image: "/img/opt/banner-one-1600.webp",
+    srcSet: bannerSrcSet("banner-one"),
     tag: "El Dokuması Premium Halılar",
     title: "Geleneksel Afgan Halıları",
     highlight: "Afgan Halıları",
@@ -15,7 +20,8 @@ const slides = [
       "Usta zanaatkârlar tarafından el dokuması olarak üretilen kaliteli Afgan halıları ile yaşam alanlarınıza zarafet katın.",
   },
   {
-    image: "/img/BannerTwo.jpg",
+    image: "/img/opt/banner-two-1600.webp",
+    srcSet: bannerSrcSet("banner-two"),
     tag: "Zamansız El Sanatı",
     title: "Özel Memlük Halıları",
     highlight: "Memlük Halıları",
@@ -23,7 +29,8 @@ const slides = [
       "Yüzyıllardır süregelen dokuma geleneğini modern yaşam alanlarınızla buluşturun.",
   },
   {
-    image: "/img/BannerThree.jpg",
+    image: "/img/opt/banner-three-1600.webp",
+    srcSet: bannerSrcSet("banner-three"),
     tag: "Doğal • El Dokuması • Kaliteli",
     title: "Şık Sultani Halıları",
     highlight: "Sultani Halıları",
@@ -35,6 +42,20 @@ const slides = [
 export default function Hero() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Slides 2 and 3 are hidden at first: fetch them only after the page has
+  // loaded so they don't compete with the first banner.
+  const [loadRest, setLoadRest] = useState(false);
+
+  useEffect(() => {
+    const start = () => setLoadRest(true);
+    if (document.readyState === "complete") {
+      const t = setTimeout(start, 1500);
+      return () => clearTimeout(t);
+    }
+    const onLoad = () => setTimeout(start, 1500);
+    window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
 
   const next = useCallback(
     () => setActive((prev) => (prev + 1) % slides.length),
@@ -67,15 +88,22 @@ export default function Hero() {
           }`}
           aria-hidden={active !== index}
         >
-          <img
-            key={active === index ? `on-${active}` : `off-${index}`}
-            src={slide.image}
-            alt=""
-            className={`h-full w-full object-cover object-bottom ${
-              active === index ? "hero-zoom" : ""
-            }`}
-            fetchPriority={index === 0 ? "high" : "low"}
-          />
+          {index === 0 || loadRest || active === index ? (
+            <img
+              key={active === index ? `on-${active}` : `off-${index}`}
+              src={slide.image}
+              srcSet={slide.srcSet}
+              sizes="100vw"
+              alt=""
+              width={1600}
+              height={900}
+              decoding={index === 0 ? "sync" : "async"}
+              className={`h-full w-full object-cover object-bottom ${
+                active === index ? "hero-zoom" : ""
+              }`}
+              fetchPriority={index === 0 ? "high" : "low"}
+            />
+          ) : null}
         </div>
       ))}
 

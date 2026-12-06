@@ -109,7 +109,11 @@ export default function AuthClient() {
           {/* Image side (desktop) */}
           <div className="relative hidden overflow-hidden rounded-sm lg:block">
             <img
-              src="/img/BannerOne.jpg"
+              src="/img/opt/banner-one-1600.webp"
+              srcSet="/img/opt/banner-one-800.webp 800w, /img/opt/banner-one-1600.webp 1600w"
+              sizes="50vw"
+              width={1600}
+              height={900}
               alt=""
               className="absolute inset-0 h-full w-full object-cover"
             />

@@ -12,6 +12,24 @@ const nextConfig = {
     ],
   },
 
+  // Let browsers keep the site's static images instead of re-downloading
+  // them on every visit. After replacing an image, run
+  // scripts/optimize-images.mjs; changes reach returning visitors within the
+  // max-age (stale copies are refreshed in the background).
+  async headers() {
+    return [
+      {
+        source: "/img/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+        ],
+      },
+    ];
+  },
+
   eslint: {
     ignoreDuringBuilds: true,
   },
