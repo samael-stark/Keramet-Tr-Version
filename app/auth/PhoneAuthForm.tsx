@@ -30,12 +30,26 @@ function phoneErrorMessage(err: any) {
       return "Güvenlik doğrulaması başarısız oldu. Sayfayı yenileyip tekrar deneyin.";
     case "auth/network-request-failed":
       return "Bağlantı hatası. İnternet bağlantınızı kontrol edin.";
+    case "auth/invalid-app-credential":
+      return "Güvenlik doğrulaması tamamlanamadı. Sayfayı yenileyip tekrar deneyin.";
+    case "auth/error-code:-39":
+      return "Bu numaraya şu anda SMS gönderilemiyor. Lütfen biraz sonra tekrar deneyin veya e-posta ile devam edin.";
     case "auth/operation-not-allowed":
     case "auth/billing-not-enabled":
+    case "auth/admin-restricted-operation":
+    case "auth/unauthorized-domain":
       return "Telefon ile giriş şu anda kullanılamıyor. Lütfen e-posta veya Google ile devam edin.";
     default:
       return "Bir hata oluştu. Lütfen tekrar deneyin.";
   }
+}
+
+// Turkish message plus Firebase's code, so a failure can be diagnosed from a
+// screenshot (e.g. "kod: auth/invalid-app-credential").
+function phoneErrorWithCode(err: any) {
+  const code = String(err?.code || "").replace(/^auth\//, "");
+  const message = phoneErrorMessage(err);
+  return code ? `${message} (kod: ${code})` : message;
 }
 
 // Accepts "5XX XXX XX XX", "05XX...", "+90 5XX..." and returns +905XXXXXXXXX.
@@ -108,11 +122,13 @@ export default function PhoneAuthForm({ isLogin, onSuccess, inputClass }: Props)
       setStep("code");
       setSecondsLeft(RESEND_SECONDS);
     } catch (err: any) {
-      console.error("Phone sign-in (send code) failed:", err?.code);
+      console.error("Phone sign-in (send code) failed:", err?.code, err?.message);
       // A used/failed reCAPTCHA cannot be reused: start fresh next time.
-      verifierRef.current?.clear();
+      try {
+        verifierRef.current?.clear();
+      } catch {}
       verifierRef.current = null;
-      setError(phoneErrorMessage(err));
+      setError(phoneErrorWithCode(err));
     } finally {
       setLoading(false);
     }
@@ -145,7 +161,8 @@ export default function PhoneAuthForm({ isLogin, onSuccess, inputClass }: Props)
 
       onSuccess();
     } catch (err: any) {
-      setError(phoneErrorMessage(err));
+      console.error("Phone sign-in (verify code) failed:", err?.code, err?.message);
+      setError(phoneErrorWithCode(err));
     } finally {
       setLoading(false);
     }
