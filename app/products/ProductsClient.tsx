@@ -7,6 +7,7 @@ import { FaSearch, FaTimes } from "react-icons/fa";
 import ProductCard from "@/components/ProductCard";
 import { normalizeCategory } from "@/lib/categories";
 import { useWishlist } from "@/lib/wishlist";
+import { AREA_OPTIONS, areaLabel, areaOption } from "@/lib/rug-size";
 
 type Product = {
   id: string;
@@ -56,6 +57,7 @@ export default function ProductsClient({ products }: { products: Product[] }) {
 
   const [query, setQuery] = useState("");
   const [selectedCollection, setSelectedCollection] = useState("");
+  const [selectedAreas, setSelectedAreas] = useState<number[]>([]);
   const [sort, setSort] = useState<SortKey>("recommended");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -74,10 +76,12 @@ export default function ProductsClient({ products }: { products: Product[] }) {
     return map;
   }, [products]);
 
-  const filteredProducts = useMemo(() => {
+  // Search + collection filter (the size filter is applied on top, so its
+  // counts show how many rugs each size has within the current selection).
+  const baseProducts = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr-TR");
 
-    const list = products.filter((p) => {
+    return products.filter((p) => {
       if (q && !(p.title || "").toLocaleLowerCase("tr-TR").includes(q)) {
         return false;
       }
@@ -88,6 +92,30 @@ export default function ProductsClient({ products }: { products: Product[] }) {
 
       return true;
     });
+  }, [products, query, selectedCollection]);
+
+  const areaCounts = useMemo(() => {
+    const map: Record<number, number> = {};
+    for (const p of baseProducts) {
+      const a = areaOption(p.size);
+      if (a !== null) map[a] = (map[a] || 0) + 1;
+    }
+    return map;
+  }, [baseProducts]);
+
+  const toggleArea = (area: number) => {
+    setSelectedAreas((prev) =>
+      prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area].sort((a, b) => a - b),
+    );
+  };
+
+  const filteredProducts = useMemo(() => {
+    const list = selectedAreas.length
+      ? baseProducts.filter((p) => {
+          const a = areaOption(p.size);
+          return a !== null && selectedAreas.includes(a);
+        })
+      : baseProducts;
 
     if (sort === "price-asc") {
       return [...list].sort((a, b) => Number(a.price) - Number(b.price));
@@ -98,11 +126,17 @@ export default function ProductsClient({ products }: { products: Product[] }) {
     }
 
     return list;
-  }, [products, query, selectedCollection, sort]);
+  }, [baseProducts, selectedAreas, sort]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [query, selectedCollection, sort]);
+  }, [query, selectedCollection, selectedAreas, sort]);
+
+  const clearAll = () => {
+    setSelectedCollection("");
+    setSelectedAreas([]);
+    setQuery("");
+  };
 
   const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
   const startIndex = (currentPage - 1) * PRODUCTS_PER_PAGE;
@@ -149,7 +183,7 @@ export default function ProductsClient({ products }: { products: Product[] }) {
         <div className="lg:grid lg:grid-cols-[230px_1fr] lg:gap-12">
           {/* Desktop sidebar */}
           <aside className="hidden lg:block">
-            <div className="sticky top-32">
+            <div className="no-scrollbar sticky top-32 max-h-[calc(100vh-9rem)] overflow-y-auto pb-6">
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-custom-accent">
                 Koleksiyonlar
               </p>
@@ -187,6 +221,47 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                           {counts[collection] || 0}
                         </span>
                       </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* Size (area) filter */}
+              <div className="mt-10 flex items-baseline justify-between">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-custom-accent">
+                  Boyut
+                </p>
+                {selectedAreas.length ? (
+                  <button
+                    onClick={() => setSelectedAreas([])}
+                    className="text-[11px] text-muted hover:text-custom-accent"
+                  >
+                    Temizle
+                  </button>
+                ) : null}
+              </div>
+
+              <ul className="mt-4 space-y-0.5">
+                {AREA_OPTIONS.map((area) => {
+                  const checked = selectedAreas.includes(area);
+                  const count = areaCounts[area] || 0;
+
+                  return (
+                    <li key={area}>
+                      <label
+                        className={`flex cursor-pointer items-center gap-3 rounded-sm py-1.5 text-sm transition hover:text-custom-accent ${
+                          count === 0 && !checked ? "opacity-45" : ""
+                        } ${checked ? "font-semibold text-custom-accent" : "text-ink/75"}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleArea(area)}
+                          className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-custom-accent)]"
+                        />
+                        <span className="flex-1">{areaLabel(area)}</span>
+                        <span className="text-xs font-normal text-muted">{count}</span>
+                      </label>
                     </li>
                   );
                 })}
@@ -265,8 +340,38 @@ export default function ProductsClient({ products }: { products: Product[] }) {
               })}
             </div>
 
+            {/* Mobile / tablet size chips */}
+            <div className="no-scrollbar -mx-6 mt-3 flex items-center gap-2 overflow-x-auto px-6 lg:hidden">
+              <span className="shrink-0 pr-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-custom-accent">
+                Boyut
+              </span>
+
+              {AREA_OPTIONS.map((area) => {
+                const checked = selectedAreas.includes(area);
+                const count = areaCounts[area] || 0;
+
+                return (
+                  <button
+                    key={area}
+                    onClick={() => toggleArea(area)}
+                    aria-pressed={checked}
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs transition ${
+                      checked
+                        ? "border-custom-accent bg-custom-accent text-white"
+                        : "border-line bg-paper text-ink"
+                    } ${count === 0 && !checked ? "opacity-45" : ""}`}
+                  >
+                    {areaLabel(area)}
+                    <span className={checked ? "ml-1 text-white/75" : "ml-1 text-muted"}>
+                      ({count})
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Active filters */}
-            {selectedCollection || query ? (
+            {selectedCollection || query || selectedAreas.length ? (
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 {selectedCollection ? (
                   <span className="inline-flex items-center gap-2 rounded-full bg-custom-accent/10 px-3 py-1.5 text-xs font-semibold text-custom-accent">
@@ -280,6 +385,21 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                   </span>
                 ) : null}
 
+                {selectedAreas.map((area) => (
+                  <span
+                    key={area}
+                    className="inline-flex items-center gap-2 rounded-full bg-custom-accent/10 px-3 py-1.5 text-xs font-semibold text-custom-accent"
+                  >
+                    {areaLabel(area)}
+                    <button
+                      onClick={() => toggleArea(area)}
+                      aria-label={`${areaLabel(area)} filtresini kaldır`}
+                    >
+                      <FaTimes />
+                    </button>
+                  </span>
+                ))}
+
                 {query ? (
                   <span className="inline-flex items-center gap-2 rounded-full bg-custom-accent/10 px-3 py-1.5 text-xs font-semibold text-custom-accent">
                     “{query}”
@@ -290,10 +410,7 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                 ) : null}
 
                 <button
-                  onClick={() => {
-                    setSelectedCollection("");
-                    setQuery("");
-                  }}
+                  onClick={clearAll}
                   className="text-xs text-muted underline-offset-4 hover:text-custom-accent hover:underline"
                 >
                   Tümünü temizle
@@ -323,10 +440,7 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                   Farklı bir arama yapmayı veya filtreleri temizlemeyi deneyin.
                 </p>
                 <button
-                  onClick={() => {
-                    setSelectedCollection("");
-                    setQuery("");
-                  }}
+                  onClick={clearAll}
                   className="mt-6 rounded-full bg-custom-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-custom-accent-light"
                 >
                   Tüm Halıları Göster
