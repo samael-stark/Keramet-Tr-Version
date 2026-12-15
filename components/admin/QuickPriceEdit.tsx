@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { refreshProductCache } from "@/lib/products-client";
@@ -50,11 +51,17 @@ export default function QuickPriceEdit({
   }, [open, saving]);
 
   const start = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Open the box right beside the clicked price (or just below it when
+    // there is no room on the right), kept inside the window.
     const r = e.currentTarget.getBoundingClientRect();
     const width = 256;
+    const height = 190;
+    const fitsRight = r.right + 12 + width <= window.innerWidth - 8;
+    const top = fitsRight ? r.top + r.height / 2 - height / 2 : r.bottom + 8;
+    const left = fitsRight ? r.right + 12 : r.left;
     setPos({
-      top: Math.min(r.bottom + 8, window.innerHeight - 220),
-      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
+      top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
+      left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
     });
     setValue(price ? String(price) : "");
     setError("");
@@ -108,7 +115,7 @@ export default function QuickPriceEdit({
         {label}
       </button>
 
-      {open ? (
+      {open && typeof document !== "undefined" ? createPortal(
         <div
           ref={popRef}
           style={{ top: pos.top, left: pos.left }}
@@ -150,7 +157,10 @@ export default function QuickPriceEdit({
               {saving ? "Kaydediliyor…" : "Güncelle"}
             </button>
           </div>
-        </div>
+        </div>,
+        // In <body>: the table panel uses backdrop-blur, which would make
+        // "fixed" positioning relative to that panel instead of the window.
+        document.body,
       ) : null}
     </div>
   );
