@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 
 import { auth, db } from "@/lib/firebase";
 import { refreshProductCache } from "@/lib/products-client";
+import SizeFilterHint from "@/components/admin/SizeFilterHint";
 
 import { onAuthStateChanged } from "firebase/auth";
 
@@ -61,12 +62,12 @@ export default function EditProductPage() {
   const [width, setWidth] = useState("");
 
   const [widthUnit, setWidthUnit] =
-    useState<Unit>("ft");
+    useState<Unit>("cm");
 
   const [length, setLength] = useState("");
 
   const [lengthUnit, setLengthUnit] =
-    useState<Unit>("ft");
+    useState<Unit>("cm");
 
   useEffect(() => {
     const unsub = onAuthStateChanged(
@@ -138,12 +139,12 @@ export default function EditProductPage() {
 
         setWidthUnit(
           data.dimensions?.widthUnit ||
-            "ft",
+            "cm",
         );
 
         setLengthUnit(
           data.dimensions?.lengthUnit ||
-            "ft",
+            "cm",
         );
 
         setLoading(false);
@@ -416,6 +417,14 @@ export default function EditProductPage() {
               )}
             </select>
           </div>
+
+          <SizeFilterHint
+            size={
+              width && length
+                ? `${width} ${widthUnit} x ${length} ${lengthUnit}`
+                : ""
+            }
+          />
 
           {error && (
             <div className="text-red-600">

@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { refreshProductCache } from "@/lib/products-client";
+import QuickPriceEdit from "@/components/admin/QuickPriceEdit";
+import { areaLabel, areaOption } from "@/lib/rug-size";
 
 import {
   collection,
@@ -452,16 +454,27 @@ export default function AdminProductsPage() {
                       </td>
 
                       {/* Price */}
-                      <td className="px-6 py-5 font-semibold text-gray-900">
-                        {formatPrice(
-                          p.price,
-                          p.currency,
-                        )}
+                      <td className="px-6 py-5 whitespace-nowrap">
+                        <QuickPriceEdit
+                          productId={p.id}
+                          price={p.price}
+                          label={formatPrice(p.price, p.currency)}
+                          onSaved={(price) =>
+                            setRows((prev) =>
+                              prev.map((r) => (r.id === p.id ? { ...r, price } : r)),
+                            )
+                          }
+                        />
                       </td>
 
                       {/* Size */}
                       <td className="px-6 py-5 text-gray-700">
                         {p.size || "—"}
+                        {areaOption(p.size) !== null ? (
+                          <div className="mt-1 text-xs text-gray-500">
+                            Filter: {areaLabel(areaOption(p.size)!)}
+                          </div>
+                        ) : null}
                       </td>
 
                       {/* Product ID */}

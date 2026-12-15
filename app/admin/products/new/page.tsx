@@ -9,6 +9,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { uploadImagesToStorage } from "@/lib/upload";
 import { refreshProductCache } from "@/lib/products-client";
+import SizeFilterHint from "@/components/admin/SizeFilterHint";
 
 const ADMIN_EMAIL =
   process.env.NEXT_PUBLIC_ADMIN_EMAIL || "keramethalithird@gmail.com";
@@ -163,11 +164,11 @@ export default function NewProductPage() {
   // Dimensions
   const [width, setWidth] = useState<string>("");
 
-  const [widthUnit, setWidthUnit] = useState<Unit>("ft");
+  const [widthUnit, setWidthUnit] = useState<Unit>("cm");
 
   const [length, setLength] = useState<string>("");
 
-  const [lengthUnit, setLengthUnit] = useState<Unit>("ft");
+  const [lengthUnit, setLengthUnit] = useState<Unit>("cm");
 
   // Images
   const [files, setFiles] = useState<File[]>([]);
@@ -603,6 +604,14 @@ placeholder="Memlük / Sultani / Pazırık"                      />
                       {length || "—"} {lengthUnit}
                     </b>
                   </p>
+
+                  <SizeFilterHint
+                    size={
+                      width && length
+                        ? `${width} ${widthUnit} x ${length} ${lengthUnit}`
+                        : ""
+                    }
+                  />
                 </div>
               </section>
 

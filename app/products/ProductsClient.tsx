@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FaSearch, FaTimes } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
 import ProductCard from "@/components/ProductCard";
 import { normalizeCategory } from "@/lib/categories";
 import { useWishlist } from "@/lib/wishlist";
@@ -60,6 +60,10 @@ export default function ProductsClient({ products }: { products: Product[] }) {
   const [selectedAreas, setSelectedAreas] = useState<number[]>([]);
   const [sort, setSort] = useState<SortKey>("recommended");
   const [currentPage, setCurrentPage] = useState(1);
+  // Filter dropdowns (desktop sidebar sections + mobile panels).
+  const [openCollections, setOpenCollections] = useState(false);
+  const [openSizes, setOpenSizes] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState<"" | "collection" | "size">("");
 
   useEffect(() => {
     const categoryFromURL = searchParams.get("category");
@@ -184,11 +188,29 @@ export default function ProductsClient({ products }: { products: Product[] }) {
           {/* Desktop sidebar */}
           <aside className="hidden lg:block">
             <div className="no-scrollbar sticky top-32 max-h-[calc(100vh-9rem)] overflow-y-auto pb-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-custom-accent">
-                Koleksiyonlar
-              </p>
+              <button
+                type="button"
+                onClick={() => setOpenCollections((v) => !v)}
+                aria-expanded={openCollections}
+                className="flex w-full items-center justify-between border-b border-line pb-3 text-left"
+              >
+                <span>
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.3em] text-custom-accent">
+                    Koleksiyonlar
+                  </span>
+                  <span className="mt-1 block text-sm text-ink/75">
+                    {selectedCollection || "Tüm Halılar"}
+                  </span>
+                </span>
+                <FaChevronDown
+                  className={`text-xs text-muted transition-transform ${
+                    openCollections ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
 
-              <ul className="mt-5 space-y-1 border-l border-line">
+              {openCollections ? (
+              <ul className="mt-4 space-y-1 border-l border-line">
                 <li>
                   <button
                     onClick={() => setSelectedCollection("")}
@@ -225,23 +247,43 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                   );
                 })}
               </ul>
+              ) : null}
 
               {/* Size (area) filter */}
-              <div className="mt-10 flex items-baseline justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-custom-accent">
-                  Boyut
-                </p>
-                {selectedAreas.length ? (
-                  <button
-                    onClick={() => setSelectedAreas([])}
-                    className="text-[11px] text-muted hover:text-custom-accent"
-                  >
-                    Temizle
-                  </button>
-                ) : null}
-              </div>
+              <button
+                type="button"
+                onClick={() => setOpenSizes((v) => !v)}
+                aria-expanded={openSizes}
+                className="mt-6 flex w-full items-center justify-between border-b border-line pb-3 text-left"
+              >
+                <span>
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.3em] text-custom-accent">
+                    Boyut
+                  </span>
+                  <span className="mt-1 block text-sm text-ink/75">
+                    {selectedAreas.length
+                      ? selectedAreas.map((a) => `${a.toLocaleString("tr-TR")} m²`).join(", ")
+                      : "Tüm Boyutlar"}
+                  </span>
+                </span>
+                <FaChevronDown
+                  className={`shrink-0 text-xs text-muted transition-transform ${
+                    openSizes ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
 
-              <ul className="mt-4 space-y-0.5">
+              {openSizes ? (
+              <>
+              {selectedAreas.length ? (
+                <button
+                  onClick={() => setSelectedAreas([])}
+                  className="mt-3 text-[11px] text-muted hover:text-custom-accent"
+                >
+                  Temizle
+                </button>
+              ) : null}
+              <ul className="mt-3 space-y-0.5">
                 {AREA_OPTIONS.map((area) => {
                   const checked = selectedAreas.includes(area);
                   const count = areaCounts[area] || 0;
@@ -266,6 +308,8 @@ export default function ProductsClient({ products }: { products: Product[] }) {
                   );
                 })}
               </ul>
+              </>
+              ) : null}
             </div>
           </aside>
 
@@ -308,67 +352,128 @@ export default function ProductsClient({ products }: { products: Product[] }) {
               </label>
             </div>
 
-            {/* Mobile / tablet collection chips */}
-            <div className="no-scrollbar -mx-6 mt-5 flex gap-2 overflow-x-auto px-6 lg:hidden">
+            {/* Mobile / tablet filter dropdowns */}
+            <div className="mt-5 grid grid-cols-2 gap-2 lg:hidden">
               <button
-                onClick={() => setSelectedCollection("")}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm transition ${
-                  !selectedCollection
-                    ? "border-custom-accent bg-custom-accent text-white"
+                type="button"
+                onClick={() => setMobilePanel((p) => (p === "collection" ? "" : "collection"))}
+                aria-expanded={mobilePanel === "collection"}
+                className={`flex h-11 items-center justify-between gap-2 rounded-full border px-4 text-sm transition ${
+                  mobilePanel === "collection" || selectedCollection
+                    ? "border-custom-accent text-custom-accent"
                     : "border-line bg-paper text-ink"
                 }`}
               >
-                Tümü
+                <span className="truncate">{selectedCollection || "Koleksiyon"}</span>
+                <FaChevronDown
+                  className={`shrink-0 text-[10px] transition-transform ${
+                    mobilePanel === "collection" ? "rotate-180" : ""
+                  }`}
+                />
               </button>
 
-              {COLLECTION_OPTIONS.map((collection) => {
-                const active = selectedCollection === collection;
-
-                return (
-                  <button
-                    key={collection}
-                    onClick={() => selectCollection(collection)}
-                    className={`shrink-0 rounded-full border px-4 py-2 text-sm transition ${
-                      active
-                        ? "border-custom-accent bg-custom-accent text-white"
-                        : "border-line bg-paper text-ink"
-                    }`}
-                  >
-                    {collection}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => setMobilePanel((p) => (p === "size" ? "" : "size"))}
+                aria-expanded={mobilePanel === "size"}
+                className={`flex h-11 items-center justify-between gap-2 rounded-full border px-4 text-sm transition ${
+                  mobilePanel === "size" || selectedAreas.length
+                    ? "border-custom-accent text-custom-accent"
+                    : "border-line bg-paper text-ink"
+                }`}
+              >
+                <span className="truncate">
+                  {selectedAreas.length ? `Boyut (${selectedAreas.length})` : "Boyut"}
+                </span>
+                <FaChevronDown
+                  className={`shrink-0 text-[10px] transition-transform ${
+                    mobilePanel === "size" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
             </div>
 
-            {/* Mobile / tablet size chips */}
-            <div className="no-scrollbar -mx-6 mt-3 flex items-center gap-2 overflow-x-auto px-6 lg:hidden">
-              <span className="shrink-0 pr-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-custom-accent">
-                Boyut
-              </span>
+            {mobilePanel === "collection" ? (
+              <div className="mt-3 flex flex-wrap gap-2 rounded-2xl border border-line bg-paper p-3 lg:hidden">
+                <button
+                  onClick={() => {
+                    setSelectedCollection("");
+                    setMobilePanel("");
+                  }}
+                  className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                    !selectedCollection
+                      ? "border-custom-accent bg-custom-accent text-white"
+                      : "border-line bg-paper text-ink"
+                  }`}
+                >
+                  Tümü
+                </button>
 
-              {AREA_OPTIONS.map((area) => {
-                const checked = selectedAreas.includes(area);
-                const count = areaCounts[area] || 0;
+                {COLLECTION_OPTIONS.map((collection) => {
+                  const active = selectedCollection === collection;
 
-                return (
+                  return (
+                    <button
+                      key={collection}
+                      onClick={() => {
+                        selectCollection(collection);
+                        setMobilePanel("");
+                      }}
+                      className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                        active
+                          ? "border-custom-accent bg-custom-accent text-white"
+                          : "border-line bg-paper text-ink"
+                      }`}
+                    >
+                      {collection}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            {mobilePanel === "size" ? (
+              <div className="mt-3 rounded-2xl border border-line bg-paper p-3 lg:hidden">
+                <div className="flex flex-wrap gap-2">
+                  {AREA_OPTIONS.map((area) => {
+                    const checked = selectedAreas.includes(area);
+                    const count = areaCounts[area] || 0;
+
+                    return (
+                      <button
+                        key={area}
+                        onClick={() => toggleArea(area)}
+                        aria-pressed={checked}
+                        className={`rounded-full border px-3.5 py-1.5 text-xs transition ${
+                          checked
+                            ? "border-custom-accent bg-custom-accent text-white"
+                            : "border-line bg-paper text-ink"
+                        } ${count === 0 && !checked ? "opacity-45" : ""}`}
+                      >
+                        {areaLabel(area)}
+                        <span className={checked ? "ml-1 text-white/75" : "ml-1 text-muted"}>
+                          ({count})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
                   <button
-                    key={area}
-                    onClick={() => toggleArea(area)}
-                    aria-pressed={checked}
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs transition ${
-                      checked
-                        ? "border-custom-accent bg-custom-accent text-white"
-                        : "border-line bg-paper text-ink"
-                    } ${count === 0 && !checked ? "opacity-45" : ""}`}
+                    onClick={() => setSelectedAreas([])}
+                    className="text-xs text-muted hover:text-custom-accent"
                   >
-                    {areaLabel(area)}
-                    <span className={checked ? "ml-1 text-white/75" : "ml-1 text-muted"}>
-                      ({count})
-                    </span>
+                    Temizle
                   </button>
-                );
-              })}
-            </div>
+                  <button
+                    onClick={() => setMobilePanel("")}
+                    className="rounded-full bg-custom-accent px-4 py-1.5 text-xs font-semibold text-white"
+                  >
+                    Uygula
+                  </button>
+                </div>
+              </div>
+            ) : null}
 
             {/* Active filters */}
             {selectedCollection || query || selectedAreas.length ? (

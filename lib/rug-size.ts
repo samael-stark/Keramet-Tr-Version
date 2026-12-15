@@ -5,18 +5,30 @@ export const AREA_OPTIONS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 9, 10, 12] as c
 
 export type AreaOption = (typeof AREA_OPTIONS)[number];
 
-// Reads "W x H" in cm (also accepts "W×H", commas as decimals, or values in m).
+const CM_PER_UNIT: Record<string, number> = { cm: 1, m: 100, ft: 30.48, in: 2.54 };
+
+// Reads "W unit x H unit", e.g. "174 cm x 278 cm", "6 ft x 9 ft", "1,7 x 2,4 m".
+// Without a unit, values under 10 are taken as metres, otherwise centimetres.
 export function sizeToArea(size?: string | null): number | null {
   if (!size) return null;
 
-  const numbers = (size.replace(/,/g, ".").match(/\d+(?:\.\d+)?/g) || []).map(Number);
-  if (numbers.length < 2) return null;
+  const parts = [
+    ...size.replace(/,/g, ".").matchAll(/(\d+(?:\.\d+)?)\s*(cm|ft|in|m)?\b/gi),
+  ].slice(0, 2);
+  if (parts.length < 2) return null;
 
-  let [w, h] = numbers;
+  let w = Number(parts[0][1]);
+  let h = Number(parts[1][1]);
   if (!(w > 0 && h > 0)) return null;
 
-  // Values in metres (e.g. "1.7 x 2.4 m") instead of centimetres.
-  if (w < 10 && h < 10) {
+  const unit = (parts[0][2] || parts[1][2] || "").toLowerCase();
+  const wUnit = (parts[0][2] || unit).toLowerCase();
+  const hUnit = (parts[1][2] || unit).toLowerCase();
+
+  if (wUnit && hUnit) {
+    w *= CM_PER_UNIT[wUnit];
+    h *= CM_PER_UNIT[hUnit];
+  } else if (w < 10 && h < 10) {
     w *= 100;
     h *= 100;
   }
